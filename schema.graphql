@@ -1,0 +1,40 @@
+type VideoRenderJob {
+  id: ID!
+  status: VideoRenderStatus!
+  progress: Int
+  downloadUrl: String
+  error: String
+  createdAt: String!
+  updatedAt: String!
+}
+
+enum VideoRenderStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+input VideoRenderInput {
+  projectData: JSON!
+  settings: VideoRenderSettings
+}
+
+input VideoRenderSettings {
+  width: Int!
+  height: Int!
+  fps: Int
+  quality: String
+}
+
+scalar JSON
+
+type Mutation {
+  createVideoRenderJob(input: VideoRenderInput!): VideoRenderJob!
+}
+
+type Query {
+  getVideoRenderJob(id: ID!): VideoRenderJob
+  getVideoRenderJobs(userId: ID): [VideoRenderJob!]!
+}
+
