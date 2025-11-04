@@ -4,10 +4,8 @@ import { jobManager } from "../utils/jobManager.js";
 import { VideoRenderStatus } from "../types/videoRender.js";
 import { storageService } from "./storageService.js";
 import { createRequire } from "module";
-import { fileURLToPath } from "url";
 import path from "path";
 import fs from "fs";
-import getPort from "get-port";
 
 const require = createRequire(import.meta.url);
 
@@ -81,19 +79,21 @@ class RenderService {
             "--disable-renderer-backgrounding",
             "--disable-features=site-per-process,IsolateOrigins",
             "--disable-web-security",
-            "--remote-debugging-pipe",
+            // Only use pipe on Windows (Linux/Replit use WebSocket)
+            ...(platformIsWindows ? ["--remote-debugging-pipe"] : []),
           ],
           timeout: 300000,
           headless: true,
           ignoreDefaultArgs: ["--disable-extensions"],
           dumpio: true,
+          // Only use pipe connection on Windows
           pipe: platformIsWindows ? true : false,
         },
         viteConfig: {
           server: {
             hmr: false,
             watch: null,
-            port: await getPort({ port: [9000, 9001, 9002, 9003, 9004, 9005] }), // free port
+            // Let Vite choose port automatically (don't force a port)
           },
           build: {
             rollupOptions: {
